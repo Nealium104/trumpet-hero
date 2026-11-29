@@ -5,20 +5,22 @@ export class Trumpet {
         this.combinationBitmask = combinationBitmask;
     }
 
+    getCombinationBitmask() {
+      return this.combinationBitmask;
+    }
+
     pressValve(valve) {
       const currentCombination = this.getCombinationBitmask();
       const newCombination = withValvePressed(currentCombination, valve);
       this.setCombinationBitmask(newCombination);
       return this.getCombinationBitmask();
     }
-    //
-    // releaseValve(valve) {
-    //     if (valve > 0) this.valveCombination[valve] = false;
-    // }
-    //
-    // returns bitmask
-    getCombinationBitmask() {
-      return this.combinationBitmask;
+
+    releaseValve(valve) {
+      const currentCombination = this.getCombinationBitmask();
+      const newCombination = withValveReleased(currentCombination, valve);
+      this.setCombinationBitmask(newCombination);
+      return this.getCombinationBitmask();
     }
 
     // translate and store valve combination to a bitmask
@@ -26,10 +28,4 @@ export class Trumpet {
       this.combinationBitmask = combinationBitmask;
       return this.combinationBitmask;
     }
-
-    getValveCombination() {
-      // TODO
-      return null;
-    }
-
 }
