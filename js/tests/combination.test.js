@@ -8,7 +8,8 @@ import {
   bitmaskToCombination,
   combinationToBitmask,
   evaluateCombination,
-  convertValveToBit
+  convertValveToBit,
+  isValvePressed,
 } from "../combination.js"
 
 test("Report success on single combination", () => {
@@ -189,6 +190,54 @@ test("convert a single valve to a bit", () => {
     const [valve, expected] = set;
     const actual = convertValveToBit(valve);
 
+    assert.equal(actual, expected);
+  }
+})
+
+test("test valve return true/false for a check", () => {
+  // [
+  //   [valve, bitmask],
+  //   expected result
+  // ]
+  const sets = [
+    [
+      [1, 0b000],
+      false
+    ],
+    [
+      [2, 0b000],
+      false
+    ],
+    [
+      [3, 0b000],
+      false
+    ],
+    [
+      [1, 0b111],
+      true
+    ],
+    [
+      [2, 0b111],
+      true
+    ],
+    [
+      [3, 0b111],
+      true
+    ],
+    [
+      [1, 0b100],
+      true
+    ],
+    [
+      [1, 0b001],
+      false
+    ]
+  ];
+
+  for (const set of sets) {
+    const [valve, bitmask] = set[0];
+    const expected = set[1];
+    const actual = isValvePressed(bitmask, valve);
     assert.equal(actual, expected);
   }
 })

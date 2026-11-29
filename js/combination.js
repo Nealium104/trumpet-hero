@@ -79,3 +79,9 @@ export function withValveReleased(initialBitmask, valveReleased) {
   const bit = convertValveToBit(valveReleased);
   return initialBitmask & ~bit;
 }
+
+export function isValvePressed(valve, bitmask) {
+  const valveAsBit = convertValveToBit(valve);
+  return !!(bitmask & valveAsBit);
+}
+

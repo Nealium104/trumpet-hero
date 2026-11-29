@@ -66,8 +66,22 @@ test("test valve presses", () => {
   }
 });
 
-test("test valve releases", () => {
-  const trumpet = new Trumpet();
+test("test valve releases continuously", () => {
+  const trumpet = new Trumpet(0b111);
 
-  const sets = [];
+
+  const sets = [
+    [1, 0b011],
+    [3, 0b010],
+    [2, 0b000]
+  ];
+
+  for (const set of sets) {
+    const [valveToRelease, expected] = set;
+
+    trumpet.releaseValve(valveToRelease);
+    const actual = trumpet.getCombinationBitmask();
+
+    assert.equal(actual, expected);
+  }
 });

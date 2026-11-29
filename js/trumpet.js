@@ -1,4 +1,10 @@
-import { combinationToBitmask, withValvePressed, withValveReleased } from "./combination.js";
+import {
+  combinationToBitmask,
+  convertValveToBit,
+  withValvePressed,
+  withValveReleased,
+  isValvePressed
+} from "./combination.js";
 
 export class Trumpet {
   constructor(combinationBitmask = 0b000) {
@@ -6,6 +12,12 @@ export class Trumpet {
   }
 
   getCombinationBitmask() {
+    return this.combinationBitmask;
+  }
+
+  // translate and store valve combination to a bitmask
+  setCombinationBitmask(combinationBitmask) {
+    this.combinationBitmask = combinationBitmask;
     return this.combinationBitmask;
   }
 
@@ -23,9 +35,8 @@ export class Trumpet {
     return this.getCombinationBitmask();
   }
 
-  // translate and store valve combination to a bitmask
-  setCombinationBitmask(combinationBitmask) {
-    this.combinationBitmask = combinationBitmask;
-    return this.combinationBitmask;
+  isValvePressed(valve) {
+    return isValvePressed(valve, this.getCombinationBitmask())
   }
+
 }
