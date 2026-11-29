@@ -13,12 +13,12 @@ ctx.lineWidth = 5;
 
 let xLocation = canvas.width - 150;
 let yStart = canvas.height;
-let valveWidth = 100;
 
-let v1 = new Circle(ctx, xLocation, yStart, valveWidth);
-let v2 = new Circle(ctx, xLocation, yStart + 150, valveWidth);
-let v3 = new Circle(ctx, xLocation, yStart + 250, valveWidth);
-let valves = [v1, v2, v3];
+let v1 = new Circle(ctx, xLocation, yStart);
+let v2 = new Circle(ctx, xLocation, yStart + 150);
+let v3 = new Circle(ctx, xLocation, yStart + 250);
+// null so index matches expected valve
+let valves = [null, v1, v2, v3];
 
 const trumpet = new Trumpet();
 
@@ -33,14 +33,15 @@ async function getAllNotes() {
 }
 
 canvas.addEventListener("touchstart", (e) => {
-    e.preventDefault();
-    Array.from(e.targetTouches).forEach(touch => {
-        for (const valve of trumpet.valves) {
-            if (valve.intersects(touch.clientX, touch.clientY)) {
-                valve.press(touch.identifier);
-            }
-        }
-    });
+  e.preventDefault();
+  Array.from(e.targetTouches).forEach(touch => {
+    valves.forEach((valve, i) => {
+      if (valve == null) return
+      if (valve.intersects(touch.clientX, touch.clientY)) {
+        trumpet.pressValve(i)
+      }
+    })
+  });
 });
 
 
@@ -48,8 +49,10 @@ canvas.addEventListener("touchend", (e) => {
     e.preventDefault();
     Array.from(e.changedTouches).forEach(touch => {
         valves.forEach((valve, i) => {
-            // translate from array index to trumpet index
-            const valveIndex = i + 1;
+          if (valve == null) return
+          if (!valve.intersects(touch.clientX, touch.clientY)) {
+            trumpet.releaseValve(i);
+          }
         });
     });
 });
@@ -65,36 +68,32 @@ function getDistance(x1, y1, x2, y2) {
 // TODO: Replace with a fetch triggered by UI
 let exercise = scientificNotationToMIDI(getAllNotes()); // exercise as an array of ints
 
-let currentExerciseCombination = exercise[0];
-let currentValveCombination = trumpet.getCurrentCombination();
 
 function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  let currentExerciseCombination = exercise[0];
+  let currentCombination = trumpet.getCombinationBitmask();
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
 
-    valves.forEach((valve, i) => {
-        // Map valve array index to trumpet index
-        // e.g. E would be represented as 0-1 in the array
-        // and would be 1-2 in the trumpet
-        const valveIndex = i + 1;
-
-        const isPressed = trumpet.valves[valveIndex];
-        if (isPressed) {
-            valve.grow();
-        } else {
-            valve.shrink();
-        }
-
-        valve.draw();
-    });
-
-    if (trumpet.getCurrentCombo() === expectedValveCombo) {
-        canvas.style.border = "solid 5pt red"
+  valves.forEach((valve, i) => {
+    if (valve == null) return
+    const isPressed = trumpet.isValvePressed(i);
+    if (isPressed) {
+        valve.grow();
     } else {
-
+        valve.shrink();
     }
+    valve.draw();
+  });
 
-    requestAnimationFrame(draw);
+  if (currentCombination !== currentExerciseCombination) {
+    canvas.style.border = "solid 5pt red"
+  } else {
+    canvas.style.border = "solid 5pt green"
+  }
+
+  requestAnimationFrame(draw);
 }
 
 draw();

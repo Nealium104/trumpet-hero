@@ -50,7 +50,9 @@ test("test valve presses", () => {
   const sets = [
     // valveIndex, expected bitmask
     [1, 0b100],
+    [1, 0b100],
     [3, 0b101],
+    [1, 0b101],
     [2, 0b111]
   ];
 

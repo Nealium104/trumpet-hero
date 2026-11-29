@@ -38,5 +38,4 @@ export class Trumpet {
   isValvePressed(valve) {
     return isValvePressed(valve, this.getCombinationBitmask())
   }
-
 }

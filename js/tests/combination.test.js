@@ -237,7 +237,7 @@ test("test valve return true/false for a check", () => {
   for (const set of sets) {
     const [valve, bitmask] = set[0];
     const expected = set[1];
-    const actual = isValvePressed(bitmask, valve);
+    const actual = isValvePressed(valve, bitmask);
     assert.equal(actual, expected);
   }
 })
