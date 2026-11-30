@@ -1,6 +1,8 @@
 import { Circle } from "./circle.js";
 import { Trumpet } from "./trumpet.js";
 import { scientificNotationToMIDI } from "./pitchToMidiNum.js";
+import { evaluateCombination } from "./combination.js";
+import combinations from "../data/combinations.js";
 
 let canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
@@ -44,7 +46,6 @@ canvas.addEventListener("touchstart", (e) => {
   });
 });
 
-
 canvas.addEventListener("touchend", (e) => {
     e.preventDefault();
     Array.from(e.changedTouches).forEach(touch => {
@@ -66,15 +67,21 @@ function getDistance(x1, y1, x2, y2) {
 }
 
 // TODO: Replace with a fetch triggered by UI
-let exercise = scientificNotationToMIDI(getAllNotes()); // exercise as an array of ints
-
+let exercise = scientificNotationToMIDI(await getAllNotes()); // exercise as an array of ints
+let exerciseLength = exercise.length;
+let exerciseStep = 0;
 
 function draw() {
-  let currentExerciseCombination = exercise[0];
+  if (exerciseStep == exerciseLength) {
+    alert("You completed the exercise!")
+  }
+
   let currentCombination = trumpet.getCombinationBitmask();
+  const currentExerciseMIDINote= exercise[exerciseStep];
+  const currentExerciseCombination = combinations[currentExerciseMIDINote];
+  const result = evaluateCombination(currentExerciseMIDINote, currentCombination);
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-
 
   valves.forEach((valve, i) => {
     if (valve == null) return
@@ -87,10 +94,12 @@ function draw() {
     valve.draw();
   });
 
-  if (currentCombination !== currentExerciseCombination) {
-    canvas.style.border = "solid 5pt red"
+  if (result == "success") {
+    canvas.style.border = "solid 5pt green";
+  } else if (result == "alternate") {
+    canvas.style.border = "solid 5pt yellow";
   } else {
-    canvas.style.border = "solid 5pt green"
+    canvas.style.border = "solid 5pt red";
   }
 
   requestAnimationFrame(draw);

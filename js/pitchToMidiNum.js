@@ -7,7 +7,7 @@ import accidentals from "../data/accidentals.json" with { type: "json" }
   * @returns {number[]} An array of notes in MIDI notation
 */
 export function scientificNotationToMIDI(notes) {
-  return notes.forEach(note => convertPitch(note));
+  return notes.map(note => convertPitch(note));
 }
 
 /**
