@@ -45,7 +45,7 @@ let allNotes = await getAllNotes();
 function createStaff(origin, gap, width) {
     const treble = new Image();
 
-    treble.src = '../assets/svg/treble.svg'
+    treble.src = new URL('../assets/svg/treble.svg', import.meta.url).href;
     treble.classList.add('staff');
     treble.dataset.status = 'default';
 
@@ -83,9 +83,9 @@ function drawNote() {
     const up = true;
 
     if (up) {
-        note.src = '../assets/svg/quarter_up.svg';
+        note.src = new URL('../assets/svg/quarter_up.svg').href;
     } else {
-        note.src = '../assets/svg/quarter_down.svg';
+        note.src = new URL('../assets/svg/quarter_down.svg').href;
     }
 
     note.classList.add('note');

@@ -25,7 +25,7 @@ let valves = [null, v1, v2, v3];
 const trumpet = new Trumpet();
 
 async function getAllNotes() {
-    const songFile = "../data/exercises/1235cell.json"
+    const songFile = new URL("../data/exercises/1235cell.json", import.meta.url)
     const request = new Request(songFile);
     const response = await fetch(request);
 
