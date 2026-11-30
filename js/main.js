@@ -30,6 +30,12 @@ const valves = [
 
 const trumpet = new Trumpet();
 
+const touches = {
+  1: new Set(),
+  2: new Set(),
+  3: new Set()
+};
+
 async function getAllNotes() {
     const songFile = new URL("../data/exercises/1235cell.json", import.meta.url)
     const request = new Request(songFile);
@@ -40,28 +46,30 @@ async function getAllNotes() {
     return notes;
 }
 
-canvas.addEventListener("touchstart", (e) => {
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  Array.from(e.targetTouches).forEach(touch => {
-    valves.forEach((valve, i) => {
-      if (valve === null) return
-      if (valve.intersects(touch.clientX, touch.clientY)) {
-        trumpet.pressValve(i);
-      }
-    })
-  });
+let lastTouch = null;
+let lastRelease = null;
+
+canvas.addEventListener("pointerdown", (e) => {
+  valves.forEach((valve, i) => {
+    if (valve === null) return
+    if (valve.intersects(e.offsetX, e.offsetY)) {
+      trumpet.pressValve(i);
+      touches[i].add(e.pointerId);
+      lastTouch  = [e.offsetX, e.offsetY];
+    }
+  })
 });
 
-canvas.addEventListener("touchend", (e) => {
+canvas.addEventListener("pointerup", (e) => {
   e.preventDefault();
-  Array.from(e.changedTouches).forEach(touch => {
-    valves.forEach((valve, i) => {
-      if (valve === null) return
-      if (!valve.intersects(touch.clientX, touch.clientY)) {
-        trumpet.releaseValve(i);
-      }
-    });
+  e.stopPropagation();
+  valves.forEach((valve, i) => {
+    if (valve === null) return
+    if (touches[i].has(e.pointerId)) {
+      trumpet.releaseValve(i);
+      touches[i].delete(e.pointerId);
+    }
+    lastRelease = [e.offsetX, e.offsetY];
   });
 });
 
