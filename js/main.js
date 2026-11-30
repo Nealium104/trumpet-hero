@@ -11,7 +11,8 @@ const ctx = canvas.getContext("2d");
 if (!ctx) throw new Error("2D context unavailable");
 
 canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
+const headerHeight = document.querySelector('header')?.offsetHeight;
+canvas.height = window.innerHeight - headerHeight;
 
 canvas.style.border = "solid 5pt blue"
 ctx.lineWidth = 5;
