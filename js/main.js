@@ -117,6 +117,20 @@ function draw() {
     canvas.style.border = "solid 5pt red";
   }
 
+  ctx.beginPath()
+  if (lastTouch !== null) {
+    ctx.arc(lastTouch[0], lastTouch[1], 5, 0, 360);
+    ctx.fillStyle = "red";
+    ctx.fill();
+  }
+
+  ctx.beginPath();
+  if (lastRelease !== null) {
+    ctx.arc(lastRelease[0], lastRelease[1], 5, 0, 360);
+    ctx.fillStyle = "orange";
+    ctx.fill();
+  }
+
   requestAnimationFrame(draw);
 }
 
