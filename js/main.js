@@ -5,23 +5,27 @@ import { evaluateCombination } from "./combination.js";
 import combinations from "../data/combinations.js";
 
 let canvas = document.getElementById("canvas");
+if (!canvas) throw new Error("canvas #game not found");
+
 const ctx = canvas.getContext("2d");
+if (!ctx) throw new Error("2D context unavailable");
 
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
-canvas.style.border = "solid 5pt green"
+canvas.style.border = "solid 5pt blue"
 ctx.lineWidth = 5;
 
-let xLocation = canvas.width - 150;
-let radius = 50;
-let yStart = 0 + 100;
-
-let v1 = new Circle(ctx, xLocation, yStart, radius);
-let v2 = new Circle(ctx, xLocation, yStart + 125, radius);
-let v3 = new Circle(ctx, xLocation, yStart + 250, radius);
-// null so index matches expected valve
-let valves = [null, v1, v2, v3];
+let x = canvas.width - 150;
+let startY = 100;
+let r = 50;
+let gap = 25;
+const valves = [
+  null, // null so valves[v] represents the vth valve on a trumpet
+  ...[1, 2, 3].map((v) => {
+    return new Circle(ctx, x, startY + (v - 1) * (2 * r + gap), r)
+  }),
+];
 
 const trumpet = new Trumpet();
 
@@ -37,26 +41,27 @@ async function getAllNotes() {
 
 canvas.addEventListener("touchstart", (e) => {
   e.preventDefault();
+  e.stopImmediatePropagation();
   Array.from(e.targetTouches).forEach(touch => {
     valves.forEach((valve, i) => {
-      if (valve == null) return
+      if (valve === null) return
       if (valve.intersects(touch.clientX, touch.clientY)) {
-        trumpet.pressValve(i)
+        trumpet.pressValve(i);
       }
     })
   });
 });
 
 canvas.addEventListener("touchend", (e) => {
-    e.preventDefault();
-    Array.from(e.changedTouches).forEach(touch => {
-        valves.forEach((valve, i) => {
-          if (valve == null) return
-          if (!valve.intersects(touch.clientX, touch.clientY)) {
-            trumpet.releaseValve(i);
-          }
-        });
+  e.preventDefault();
+  Array.from(e.changedTouches).forEach(touch => {
+    valves.forEach((valve, i) => {
+      if (valve === null) return
+      if (!valve.intersects(touch.clientX, touch.clientY)) {
+        trumpet.releaseValve(i);
+      }
     });
+  });
 });
 
 function getDistance(x1, y1, x2, y2) {
