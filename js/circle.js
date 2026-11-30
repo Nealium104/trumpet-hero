@@ -1,10 +1,12 @@
 export class Circle {
     constructor(ctx, x, y, radius = 50, color = "green") {
-        this.ctx = ctx;
-        this.x = x;
-        this.y = y;
-        this.radius = radius;
-        this.color = color;
+      this.ctx = ctx;
+      this.x = x;
+      this.y = y;
+      this.radius = radius;
+      this.color = color;
+      this.minRadius = radius;
+      this.maxRadius = radius + 50;
     }
 
     draw() {
@@ -18,14 +20,14 @@ export class Circle {
 
     grow() {
         this.color = "blue";
-        if (this.radius < 150) {
+        if (this.radius < this.maxRadius) {
             this.radius += 25;
         }
     }
 
     shrink() {
         this.color = "green";
-        if (this.radius > 100) {
+        if (this.radius > this.minRadius) {
             this.radius -= 25;
         }
     }
