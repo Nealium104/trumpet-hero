@@ -1,9 +1,9 @@
 export class Circle {
-    constructor(ctx, x, y, color = "green") {
+    constructor(ctx, x, y, radius = 50, color = "green") {
         this.ctx = ctx;
         this.x = x;
         this.y = y;
-        this.radius = 100;
+        this.radius = radius;
         this.color = color;
     }
 

@@ -14,11 +14,12 @@ canvas.style.border = "solid 5pt green"
 ctx.lineWidth = 5;
 
 let xLocation = canvas.width - 150;
-let yStart = canvas.height;
+let radius = 50;
+let yStart = 0 + 100;
 
-let v1 = new Circle(ctx, xLocation, yStart);
-let v2 = new Circle(ctx, xLocation, yStart + 150);
-let v3 = new Circle(ctx, xLocation, yStart + 250);
+let v1 = new Circle(ctx, xLocation, yStart, radius);
+let v2 = new Circle(ctx, xLocation, yStart + 125, radius);
+let v3 = new Circle(ctx, xLocation, yStart + 250, radius);
 // null so index matches expected valve
 let valves = [null, v1, v2, v3];
 
