@@ -93,7 +93,6 @@ function draw() {
 
   let currentCombination = trumpet.getCombinationBitmask();
   const currentExerciseMIDINote= exercise[exerciseStep];
-  const currentExerciseCombination = combinations[currentExerciseMIDINote];
   const result = evaluateCombination(currentExerciseMIDINote, currentCombination);
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
