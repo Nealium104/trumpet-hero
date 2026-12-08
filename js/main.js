@@ -110,10 +110,12 @@ function draw() {
   });
 
   if (result == "success") {
+    exerciseStep += 1;
     canvas.style.border = "solid 5pt green";
   } else if (result == "alternate") {
+    exerciseStep += 1;
     canvas.style.border = "solid 5pt yellow";
-  } else {
+  } else if (result == "failure") {
     canvas.style.border = "solid 5pt red";
   }
 
