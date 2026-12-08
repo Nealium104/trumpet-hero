@@ -16,3 +16,7 @@ a {
 .note[data-status="incorrect"] {
     fill: var(--color-red);
 }
+
+#canvas {
+  touch-action: none;
+}
