@@ -4,6 +4,77 @@ import { scientificNotationToMIDI } from "./pitchToMidiNum.js";
 import { evaluateCombination } from "./combination.js";
 import combinations from "../data/combinations.js";
 
+const trumpet = new Trumpet();
+
+const exercise = {
+  rawNotes: [],
+  step: 0,
+  _previousEval: null,
+  _isComplete: false,
+
+  async getNotes(file = new URL("../data/exercises/1235cell.json", import.meta.url)) {
+    const request = new Request(file);
+    const response = await fetch(request);
+
+    this.rawNotes = await response.json();
+  },
+
+  get notes() {
+    return scientificNotationToMIDI(this.rawNotes)
+  },
+
+  get length() {
+    return this.notes.length
+  },
+
+  get note() {
+    return this.notes[this.step]
+  },
+
+  advance() {
+    if (this.step >= this.length - 1) {
+      return this.complete()
+    }
+    this.step++;
+  },
+
+  get isComplete () {
+    return this._isComplete
+  },
+
+  set isComplete (bool) {
+    this._isComplete = bool
+  },
+
+  complete() {
+    this.isComplete = true
+    return this.step >= this.length - 1
+  },
+
+  get previousEval() {
+    return this._previousEval
+  },
+
+  set previousEval (s) {
+    this._previousEval = s;
+  },
+
+  evaluate(t) {
+    const result = evaluateCombination(this.note, t.getCombinationBitmask());
+    if (result == "success" || result == "alternate") {
+      this.advance();
+    }
+    if (this.isComplete) {
+      this.complete()
+    }
+    this.previousEval = result
+    return result
+  }
+}
+
+await exercise.getNotes();
+exercise.evaluate(trumpet);
+
 let canvas = document.getElementById("canvas");
 if (!canvas) throw new Error("canvas #game not found");
 
@@ -21,6 +92,7 @@ let x = canvas.width - 150;
 let startY = 100;
 let r = 50;
 let gap = 25;
+
 const valves = [
   null, // null so valves[v] represents the vth valve on a trumpet
   ...[1, 2, 3].map((v) => {
@@ -28,23 +100,11 @@ const valves = [
   }),
 ];
 
-const trumpet = new Trumpet();
-
 const touches = {
   1: new Set(),
   2: new Set(),
   3: new Set()
 };
-
-async function getAllNotes() {
-    const songFile = new URL("../data/exercises/1235cell.json", import.meta.url)
-    const request = new Request(songFile);
-    const response = await fetch(request);
-
-    const notes = await response.json();
-    console.log(`Exercise retreival successful, notes: ${notes}`)
-    return notes;
-}
 
 let lastTouch = null;
 let lastRelease = null;
@@ -55,6 +115,7 @@ canvas.addEventListener("pointerdown", (e) => {
     if (valve.intersects(e.offsetX, e.offsetY)) {
       trumpet.pressValve(i);
       touches[i].add(e.pointerId);
+      exercise.evaluate(trumpet);
       lastTouch  = [e.offsetX, e.offsetY];
     }
   })
@@ -68,32 +129,22 @@ canvas.addEventListener("pointerup", (e) => {
     if (touches[i].has(e.pointerId)) {
       trumpet.releaseValve(i);
       touches[i].delete(e.pointerId);
+      exercise.evaluate(trumpet);
     }
     lastRelease = [e.offsetX, e.offsetY];
   });
 });
 
-function getDistance(x1, y1, x2, y2) {
-    // pythagorean theorum
-    let a = Math.abs(x1 - x2) ** 2;
-    let b = Math.abs(y1 - y2) ** 2;
-
-    return Math.sqrt(a + b);
-}
-
-// TODO: Replace with a fetch triggered by UI
-let exercise = scientificNotationToMIDI(await getAllNotes()); // exercise as an array of ints
-let exerciseLength = exercise.length;
-let exerciseStep = 0;
+// display the notes on a staff
+// highlight the current step
+// match the border color
 
 function draw() {
-  if (exerciseStep == exerciseLength) {
+  if (exercise.isComplete) {
     alert("You completed the exercise!")
   }
 
-  let currentCombination = trumpet.getCombinationBitmask();
-  const currentExerciseMIDINote= exercise[exerciseStep];
-  const result = evaluateCombination(currentExerciseMIDINote, currentCombination);
+  console.log(`Note: ${exercise.note}`)
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -108,13 +159,13 @@ function draw() {
     valve.draw();
   });
 
-  if (result == "success") {
-    exerciseStep += 1;
+  if (exercise.previousEval == "success") {
+    exercise.step += 1;
     canvas.style.border = "solid 5pt green";
-  } else if (result == "alternate") {
-    exerciseStep += 1;
+  } else if (exercise.previousEval == "alternate") {
+    exercise.step += 1;
     canvas.style.border = "solid 5pt yellow";
-  } else if (result == "failure") {
+  } else if (exercise.previousEval == "failure") {
     canvas.style.border = "solid 5pt red";
   }
 
