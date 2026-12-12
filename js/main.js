@@ -140,6 +140,10 @@ canvas.addEventListener("pointerup", (e) => {
 // highlight the current step
 // match the border color
 
+
+createStaff(ctx, [100, 100], 25, 1000);
+drawNote();
+
 function draw() {
   if (exercise.isComplete) {
     alert("You completed the exercise!")
@@ -148,9 +152,6 @@ function draw() {
   console.log(`Note: ${exercise.note}`)
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  createStaff(ctx, [100, 100], 25, 1000);
-  drawNote();
-
 
   valves.forEach((valve, i) => {
     if (valve == null) return

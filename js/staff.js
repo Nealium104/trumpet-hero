@@ -1,14 +1,3 @@
-let xLocation = canvas.width - 150;
-
-async function getAllNotes() {
-    const songFile = "../data/exercises/1235cell.json"
-    const request = new Request(songFile);
-    const response = await fetch(request);
-
-    const notes = await response.json();
-    return notes;
-}
-
 // origin should be [x, y]
 export function createStaff(ctx, origin, gap, width) {
     const treble = new Image();
