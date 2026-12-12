@@ -89,14 +89,14 @@ canvas.style.border = "solid 5pt blue"
 ctx.lineWidth = 5;
 
 let x = canvas.width - 150;
-let startY = 100;
+let startY = 400;
 let r = 50;
 let gap = 25;
 
 const valves = [
   null, // null so valves[v] represents the vth valve on a trumpet
   ...[1, 2, 3].map((v) => {
-    return new Circle(ctx, x, startY + (v - 1) * (2 * r + gap), r)
+    return new Circle(ctx, x, startY - (v - 1) * (2 * r + gap), r)
   }),
 ];
 
