@@ -1,5 +1,6 @@
 import { Circle } from "./circle.js";
 import { Trumpet } from "./trumpet.js";
+import { createStaff, drawNote } from "./staff.js"
 import { scientificNotationToMIDI } from "./pitchToMidiNum.js";
 import { evaluateCombination } from "./combination.js";
 import combinations from "../data/combinations.js";
@@ -147,6 +148,9 @@ function draw() {
   console.log(`Note: ${exercise.note}`)
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  createStaff(ctx, [100, 100], 25, 1000);
+  drawNote();
+
 
   valves.forEach((valve, i) => {
     if (valve == null) return

@@ -1,12 +1,3 @@
-let canvas = document.getElementById("canvas");
-const ctx = canvas.getContext("2d");
-
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-
-canvas.style.border = "solid 5pt red"
-ctx.lineWidth = 5;
-
 let xLocation = canvas.width - 150;
 
 async function getAllNotes() {
@@ -18,31 +9,8 @@ async function getAllNotes() {
     return notes;
 }
 
-canvas.addEventListener("touchstart", (e) => {
-    e.preventDefault();
-    Array.from(e.targetTouches).forEach(touch => {
-        for (const valve of trumpet.valves) {
-            if (valve.intersects(touch.clientX, touch.clientY)) {
-                valve.press(touch.identifier);
-            }
-        }
-    });
-});
-
-
-canvas.addEventListener("touchend", (e) => {
-    e.preventDefault();
-    Array.from(e.changedTouches).forEach(touch => {
-        valves.forEach((valve, i) => {
-            const valveIndex = i + 1;
-        });
-    });
-});
-
-let allNotes = await getAllNotes();
-
 // origin should be [x, y]
-function createStaff(origin, gap, width) {
+export function createStaff(ctx, origin, gap, width) {
     const treble = new Image();
 
     treble.src = new URL('../assets/svg/treble.svg', import.meta.url).href;
@@ -70,16 +38,10 @@ function createStaff(origin, gap, width) {
     }
 }
 
-//
-// function draw() {
-//     ctx.clearRect(0, 0, canvas.width, canvas.height);
-//
-//     requestAnimationFrame(draw);
-// }
-function drawNote() {
+export function drawNote(ctx) {
     const note = new Image();
 
-    // need to determine note orientation
+    // TODO: determine note orientation by line drawn on staff
     const up = true;
 
     if (up) {
